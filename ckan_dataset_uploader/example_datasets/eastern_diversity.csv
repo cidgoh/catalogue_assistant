@@ -1,0 +1,21 @@
+GCS_ID,Original_soil_label,Host_Plant,Soil_type,Province,City,Latitude,Longitude,Collected,Storage
+GCS-EC-201,QC-S1,Solanum tuberosum,Bulk,QC,Quebec City,46.8139,-71.2082,2025-07-01,4C
+GCS-EC-202,QC-S2,Solanum tuberosum,Rhizosphere,QC,Quebec City,46.814,-71.2083,2025-07-01,-80C
+GCS-EC-203,NS-S1,Vaccinium,Bulk,NS,Halifax,44.6488,-63.5752,2025-07-05,4C
+GCS-EC-204,NS-S2,Vaccinium,Rhizosphere,NS,Halifax,44.6489,-63.5753,2025-07-05,-80C
+GCS-EC-205,NB-S1,Solanum tuberosum,Bulk,NB,Fredericton,45.9636,-66.6431,2025-07-10,4C
+GCS-EC-206,NB-S2,Solanum tuberosum,Rhizosphere,NB,Fredericton,45.9637,-66.6432,2025-07-10,-80C
+GCS-EC-207,QC-S3,Zea mays,Bulk,QC,Montreal,45.5017,-73.5673,2025-07-15,4C
+GCS-EC-208,QC-S4,Zea mays,Rhizosphere,QC,Montreal,45.5018,-73.5674,2025-07-15,-80C
+GCS-EC-209,NS-S3,Picea rubens,Bulk,NS,Truro,45.3647,-63.2678,2025-07-20,4C
+GCS-EC-210,NS-S4,Picea rubens,Rhizosphere,NS,Truro,45.3648,-63.2679,2025-07-20,-80C
+GCS-EC-211,NB-S3,Abies balsamea,Bulk,NB,Moncton,46.0878,-64.7782,2025-07-25,4C
+GCS-EC-212,NB-S4,Abies balsamea,Rhizosphere,NB,Moncton,46.0879,-64.7783,2025-07-25,-80C
+GCS-EC-213,QC-S5,Solanum tuberosum,Bulk,QC,Quebec City,46.8141,-71.2084,2025-08-01,4C
+GCS-EC-214,QC-S6,Solanum tuberosum,Rhizosphere,QC,Quebec City,46.8142,-71.2085,2025-08-01,-80C
+GCS-EC-215,NS-S5,Vaccinium,Bulk,NS,Halifax,44.649,-63.5754,2025-08-05,4C
+GCS-EC-216,NS-S6,Vaccinium,Rhizosphere,NS,Halifax,44.6491,-63.5755,2025-08-05,-80C
+GCS-EC-217,NB-S5,Solanum tuberosum,Bulk,NB,Fredericton,45.9638,-66.6433,2025-08-10,4C
+GCS-EC-218,NB-S6,Solanum tuberosum,Rhizosphere,NB,Fredericton,45.9639,-66.6434,2025-08-10,-80C
+GCS-EC-219,QC-S7,Zea mays,Bulk,QC,Montreal,45.5019,-73.5675,2025-08-15,4C
+GCS-EC-220,QC-S8,Zea mays,Rhizosphere,QC,Montreal,45.502,-73.5676,2025-08-15,-80C

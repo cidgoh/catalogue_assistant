@@ -1,0 +1,14 @@
+[
+  {
+    "file": "example_datasets/ontario_bulk_samples.csv",
+    "title": "Ontario Field Study Samples",
+    "description": "Dataset representing bulk soil collection in Ontario."
+  },
+  {
+    "file": "example_datasets/western_rhizosphere.csv",
+    "title": "Western Canada Rhizosphere Study",
+    "description": "Focus on root-zone interactions in BC and Alberta."
+  }
+]
+
+

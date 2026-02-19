@@ -2,6 +2,9 @@
 .env
 .env.local
 
+# Virtual environment
+venv/
+
 # Python cache and build artifacts
 __pycache__/
 *.pyc
