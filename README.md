@@ -70,14 +70,6 @@ The script extracts the following relationships:
 
 ------------------------------------------------------------------------
 
-## Example Workflow
-
-1.  Prepare RO-Crate directories containing `ro-crate-metadata.json`.
-2.  Configure Neo4j credentials in `.env`.
-3.  Run the importer script.
-4.  Explore the resulting graph using the Neo4j Browser.
-
-------------------------------------------------------------------------
 
 ## License
 
