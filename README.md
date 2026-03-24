@@ -59,17 +59,6 @@ The script extracts the following relationships:
 
 ------------------------------------------------------------------------
 
-## Notes
-
--   Node labels are dynamically assigned based on JSON-LD `@type`
-    values.
--   Additional labels may be inferred from file extensions to help with
-    graph visualization.
--   This design allows easy styling (color-coding) of nodes in the Neo4j
-    Browser.
-
-------------------------------------------------------------------------
-
 
 ## License
 
