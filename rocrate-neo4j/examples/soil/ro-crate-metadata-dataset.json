@@ -1,0 +1,158 @@
+{
+    "@context": "https://w3id.org/ro/crate/1.2/context",
+    "@graph": [
+        {
+            "@id": "ro-crate-metadata-dataset.json",
+            "@type": "CreativeWork",
+            "conformsTo": {
+                "@id": "https://w3id.org/ro/crate/1.2"
+            },
+            "about": {
+                "@id": "./"
+            }
+        },
+        {
+            "@id": "./",
+            "@type": "Dataset",
+            "name": "soil",
+            "hasPart": [
+                {
+                    "@id": "soil_dataset1.csv"
+                },
+                {
+                    "@id": "soil_dataset2.csv"
+                },
+                {
+                    "@id": "plots2_dataset1.csv"
+                },
+                {
+                    "@id": "catalogue-EJpTQZv_it_SANtBSx2pLw-AbSykEoTyIZHOqegw6smp.json"
+                },
+                {
+                    "@id": "catalogue-EAW25xk5RYjvx-X3j7UiSvTJgAla_3mLF61OHWKeXVJA.json"
+                },
+                {
+                    "@id": "catalogue-EFJXTJK5PvkzmQleEn_r2_Jw4971j5UYaCHC5S7hih5u.json"
+                },
+                {
+                    "@id": "SoilData_v1.json"
+                },
+                {
+                    "@id": "SoilData_v2.json"
+                }
+            ]
+        },
+        {
+            "@id": "soil_dataset1.csv",
+            "@type": [
+                "File",
+                "Dataset"
+            ],
+            "name": "soil_dataset1.csv",
+            "encodingFormat": "text/csv",
+            "version": "version1",
+            "dct:conformsTo": {
+                "@id": "SoilData_v1.json"
+            }
+        },
+        {
+            "@id": "soil_dataset2.csv",
+            "@type": [
+                "File",
+                "Dataset"
+            ],
+            "name": "soil_dataset2.csv",
+            "encodingFormat": "text/csv",
+            "version": "version2",
+            "isBasedOn": {
+                "@id": "soil_dataset1.csv"
+            },
+            "isVersionOf": {
+                "@id": "soil_dataset1.csv"
+            },
+            "dct:conformsTo": {
+                "@id": "SoilData_v1.json"
+            }
+        },
+        {
+            "@id": "plots2_dataset1.csv",
+            "@type": [
+                "File",
+                "Dataset"
+            ],
+            "name": "plots2_dataset1.csv",
+            "encodingFormat": "text/csv",
+            "version": "version1",
+            "dct:conformsTo": [
+                {
+                    "@id": "SoilData_v1.json"
+                },
+                {
+                    "@id": "SoilData_v2.json"
+                }
+            ]
+        },
+        {
+            "@id": "catalogue-EJpTQZv_it_SANtBSx2pLw-AbSykEoTyIZHOqegw6smp.json",
+            "@type": [
+                "File",
+                "CreativeWork"
+            ],
+            "name": "catalogue-EJpTQZv_it_SANtBSx2pLw-AbSykEoTyIZHOqegw6smp.json",
+            "encodingFormat": "application/json",
+            "about": {
+                "@id": "soil_dataset1.csv"
+            }
+        },
+        {
+            "@id": "catalogue-EAW25xk5RYjvx-X3j7UiSvTJgAla_3mLF61OHWKeXVJA.json",
+            "@type": [
+                "File",
+                "CreativeWork"
+            ],
+            "name": "catalogue-EAW25xk5RYjvx-X3j7UiSvTJgAla_3mLF61OHWKeXVJA.json",
+            "encodingFormat": "application/json",
+            "about": {
+                "@id": "soil_dataset2.csv"
+            }
+        },
+        {
+            "@id": "catalogue-EFJXTJK5PvkzmQleEn_r2_Jw4971j5UYaCHC5S7hih5u.json",
+            "@type": [
+                "File",
+                "CreativeWork"
+            ],
+            "name": "catalogue-EFJXTJK5PvkzmQleEn_r2_Jw4971j5UYaCHC5S7hih5u.json",
+            "encodingFormat": "application/json",
+            "about": {
+                "@id": "plots2_dataset1.csv"
+            }
+        },
+        {
+            "@id": "SoilData_v1.json",
+            "@type": [
+                "File",
+                "CreativeWork"
+            ],
+            "name": "SoilData_v1.json",
+            "encodingFormat": "application/json",
+            "version": "version1"
+        },
+        {
+            "@id": "SoilData_v2.json",
+            "@type": [
+                "File",
+                "CreativeWork"
+            ],
+            "name": "SoilData_v2.json",
+            "encodingFormat": "application/json",
+            "version": "version2",
+            "isBasedOn": {
+                "@id": "SoilData_v1.json"
+            },
+            "isVersionOf": {
+                "@id": "SoilData_v1.json"
+            }
+        }
+    ]
+}

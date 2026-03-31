@@ -1,0 +1,16 @@
+{
+    "@context": "http://purl.org/dc/terms/",
+    "@type": "Catalogue Record",
+    "@schema_id": "EFyyq7pbgewSwaeAZlBKl4Zk2nciNTfB2CpnEjphcnQ8",
+    "d": "EFJXTJK5PvkzmQleEn_r2_Jw4971j5UYaCHC5S7hih5u",
+    "dcterms": {
+        "creator": "Cate Blanchett",
+        "description": "soil data collected for 2025",
+        "identifier": "EXTERNAL_DATA/plots2_dataset1.csv",
+        "issued": "2026-06-02",
+        "license": "CC",
+        "title": "Soil Data",
+        "type": "dataset",
+        "version": "1"
+    }
+}
