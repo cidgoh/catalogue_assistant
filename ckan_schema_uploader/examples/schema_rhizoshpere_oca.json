@@ -1,0 +1,48 @@
+{
+  "oca_bundle": {
+    "bundle": {
+      "capture_base": {
+        "attributes": {
+          "GCS_ID": "Text",
+          "Original_soil_label": "Text",
+          "Host_Plant": "Text",
+          "Soil_type": "Text",
+          "Province": "Text",
+          "City": "Text",
+          "Latitude": "Numeric",
+          "Longitude": "Numeric",
+          "Activity_1.3": "Boolean",
+          "Activity_2.1": "Boolean"
+        }
+      },
+      "overlays": {
+        "meta": [
+          {
+            "name": "Western Rhizosphere Study Schema",
+            "description": "Data model for capturing host plant interactions and geolocation data for rhizosphere soil types in Western Canada."
+          }
+        ],
+        "conformance": {
+          "attribute_conformance": {
+            "GCS_ID": "M",
+            "Original_soil_label": "M",
+            "Host_Plant": "M",
+            "Soil_type": "M",
+            "Province": "M",
+            "City": "M",
+            "Latitude": "M",
+            "Longitude": "M",
+            "Activity_1.3": "O",
+            "Activity_2.1": "O"
+          }
+        },
+        "entry_code": {
+          "attribute_entry_codes": {
+            "Province": ["BC", "AB", "SK", "MB"],
+            "Soil_type": ["Rhizosphere", "Bulk"]
+          }
+        }
+      }
+    }
+  }
+}

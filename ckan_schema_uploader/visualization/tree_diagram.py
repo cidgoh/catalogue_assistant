@@ -25,7 +25,7 @@ class TreeDiagramGenerator:
         self.colors = {
             'background': '#FFFFFF',    # White background
             'root': '#2E7D32',          # Green for root
-            'capture_base': '#1565C0',  # Blue for capture base
+            'capture_base': '#1565C0',  # Blue for capture base/slots
             'overlays': '#6A1B9A',      # Purple for overlays
             'mandatory': '#D32F2F',     # Red for mandatory
             'optional': '#0277BD',      # Blue for optional
@@ -83,14 +83,75 @@ class TreeDiagramGenerator:
         return text
     
     def _extract_schema_data(self, schema_data: dict) -> Dict[str, Any]:
-        """Extract and process schema data."""
+        """Extract and process schema data for visualization (supports OCA and LinkML)."""
+        
+        # --- LINKML PARSING ---
+        if 'slots' in schema_data or 'classes' in schema_data:
+            schema_name = schema_data.get('title', schema_data.get('name', 'LinkML Schema'))
+            meta = {'name': schema_name, 'description': schema_data.get('description', '')}
+            
+            slots = schema_data.get('slots', {})
+            enums = schema_data.get('enums', {})
+            
+            attributes = {}
+            conformance = {}
+            entry_codes = {}
+            
+            for slot_name, slot_def in slots.items():
+                if isinstance(slot_def, dict):
+                    rng = slot_def.get('range', 'Text')
+                    
+                    if rng in ['decimal', 'integer', 'float']:
+                        attributes[slot_name] = 'Numeric'
+                    elif rng in ['DateTime', 'date', 'time']:
+                        attributes[slot_name] = 'DateTime'
+                    elif rng in ['boolean', 'bool']:
+                        attributes[slot_name] = 'Boolean'
+                    else:
+                        attributes[slot_name] = 'Text'
+                        
+                    conformance[slot_name] = 'M' if slot_def.get('required', False) else 'O'
+                    
+                    if rng in enums:
+                        entry_codes[slot_name] = list(enums[rng].get('permissible_values', {}).keys())
+                    if 'any_of' in slot_def:
+                        for condition in slot_def['any_of']:
+                            if condition.get('range') in enums:
+                                entry_codes[slot_name] = list(enums[condition['range']].get('permissible_values', {}).keys())
+                else:
+                    attributes[slot_name] = 'Text'
+                    conformance[slot_name] = 'O'
+            
+            ordering = sorted(attributes.keys())
+            
+            return {
+                'schema_format': 'LinkML',
+                'attributes': attributes,
+                'conformance': conformance,
+                'entry_codes': entry_codes,
+                'meta': meta,
+                'ordering': ordering,
+                'total_attrs': len(attributes),
+                'mandatory': sum(1 for v in conformance.values() if v == 'M'),
+                'optional': sum(1 for v in conformance.values() if v == 'O'),
+                'schema_name': schema_name,
+                'created_date': datetime.datetime.now().strftime('%Y-%m-%d'),
+                'entry_code_count': len(entry_codes),
+                'overlay_types': 0, 
+                'text_attrs': sum(1 for v in attributes.values() if v == 'Text'),
+                'numeric_attrs': sum(1 for v in attributes.values() if v == 'Numeric'),
+                'boolean_attrs': sum(1 for v in attributes.values() if v == 'Boolean'),
+                'datetime_attrs': sum(1 for v in attributes.values() if v == 'DateTime')
+            }
+
+        # --- OCA PARSING ---
         bundle = schema_data.get('oca_bundle', {}).get('bundle', {})
         capture_base = bundle.get('capture_base', {})
         attributes = capture_base.get('attributes', {})
         overlays = bundle.get('overlays', {})
         conformance = overlays.get('conformance', {}).get('attribute_conformance', {})
         entry_codes = overlays.get('entry_code', {}).get('attribute_entry_codes', {})
-        meta = overlays.get('meta', [{}])[0]
+        meta = overlays.get('meta', [{}])[0] if overlays.get('meta') else {}
         
         ext = schema_data.get('extensions', {}).get('adc', {})
         cb_id = list(ext.keys())[0] if ext else ""
@@ -102,10 +163,8 @@ class TreeDiagramGenerator:
         optional = total_attrs - mandatory
         
         schema_name = meta.get('name', 'Unnamed Schema')
-        schema_desc = meta.get('description', 'No description available')
         created_date = meta.get('created', datetime.datetime.now().strftime('%Y-%m-%d'))
         
-        # Calculate additional statistics
         entry_code_count = len(entry_codes)
         overlay_types = len(overlays) if isinstance(overlays, dict) else 0
         text_attrs = sum(1 for v in attributes.values() if v == 'Text')
@@ -114,6 +173,7 @@ class TreeDiagramGenerator:
         datetime_attrs = sum(1 for v in attributes.values() if v == 'DateTime')
         
         return {
+            'schema_format': 'OCA',
             'attributes': attributes,
             'conformance': conformance,
             'entry_codes': entry_codes,
@@ -182,19 +242,26 @@ class TreeDiagramGenerator:
         
         return attribute_positions, base_radius
     
-    def _draw_main_nodes(self, ax_tree, center_x=0, center_y=0):
-        """Draw the main structure nodes (root, capture_base, overlays)."""
-        main_nodes = {
-            'root': {'pos': (center_x, center_y), 'radius': 1.2, 
-                    'label': "Schema\nRoot"},
-            'capture_base': {'pos': (center_x - 5, center_y - 3), 'radius': 1.0, 
-                           'label': "CAPTURE\nBASE"},
-            'overlays': {'pos': (center_x - 5, center_y + 3), 'radius': 1.0, 
-                        'label': "OVERLAYS"}
-        }
+    def _draw_main_nodes(self, ax_tree, center_x=0, center_y=0, schema_format='OCA'):
+        """Draw the main structure nodes based on schema format."""
+        main_nodes = {}
         
+        if schema_format == 'LinkML':
+            main_nodes = {
+                'root': {'pos': (center_x, center_y), 'radius': 1.2, 'label': "Schema\nRoot"},
+                'slots': {'pos': (center_x - 5, center_y), 'radius': 1.0, 'label': "SLOTS"}
+            }
+            targets = ['slots']
+        else:
+            main_nodes = {
+                'root': {'pos': (center_x, center_y), 'radius': 1.2, 'label': "Schema\nRoot"},
+                'capture_base': {'pos': (center_x - 5, center_y - 3), 'radius': 1.0, 'label': "CAPTURE\nBASE"},
+                'overlays': {'pos': (center_x - 5, center_y + 3), 'radius': 1.0, 'label': "OVERLAYS"}
+            }
+            targets = ['capture_base', 'overlays']
+            
         # Draw main connections
-        for target in ['capture_base', 'overlays']:
+        for target in targets:
             curve_x, curve_y = self._create_bezier_curve(
                 main_nodes['root']['pos'], 
                 main_nodes[target]['pos'],
@@ -211,7 +278,7 @@ class TreeDiagramGenerator:
             # Node color
             if node_name == 'root':
                 node_color = self.colors['root']
-            elif node_name == 'capture_base':
+            elif node_name in ['capture_base', 'slots']:
                 node_color = self.colors['capture_base']
             else:
                 node_color = self.colors['overlays']
@@ -371,19 +438,6 @@ class TreeDiagramGenerator:
     def _add_tree_title(self, ax_tree, schema_name, total_attrs, mandatory, optional, 
                        center_x=0, center_y=0, base_radius=8):
         """Add title and subtitle to the tree diagram."""
-        # Title background
-        # title_bg = patches.FancyBboxPatch(
-        #     (center_x - 5, center_y + base_radius + 0.5),
-        #     10, 1.2,
-        #     boxstyle="round,pad=0.1",
-        #     facecolor=self.colors['legend_bg'],
-        #     edgecolor=self.colors['border'],
-        #     linewidth=1.5,
-        #     alpha=0.95,
-        #     zorder=7
-        # )
-        # ax_tree.add_patch(title_bg)
-        
         # Title
         title_text = f"{schema_name.upper()}"
         ax_tree.text(center_x, center_y + base_radius + 2.1, title_text,
@@ -391,15 +445,6 @@ class TreeDiagramGenerator:
                    color=self.colors['text_dark'],
                    ha='center', va='center',
                    zorder=8)
-        
-        # Subtitle
-        # subtitle = f"OCA Schema • {total_attrs} Attributes ({mandatory} mandatory, {optional} optional)"
-        # ax_tree.text(center_x, center_y + base_radius + 0.5, subtitle,
-        #            fontsize=9, 
-        #            color=self.colors['text_dark'],
-        #            ha='center', va='center',
-        #            alpha=0.8,
-        #            zorder=8)
     
     def _setup_info_panel(self, ax_info):
         """Setup the info panel background and boundaries."""
@@ -460,7 +505,6 @@ class TreeDiagramGenerator:
                     linewidth=1, zorder=3,
                     linestyle='--')
             
-            # Return the next starting point (leaving a small gap below the divider)
             return divider_y - 0.04
 
     def _add_summary_statistics(self, ax_info, data, start_y=0.72):
@@ -483,8 +527,6 @@ class TreeDiagramGenerator:
             (f"Optional Attributes", f"{data['optional']} ({optional_pct:.0f}%)"),
             ("", ""),
             (f"Entry Codes", f"{data['entry_code_count']} attributes"),
-     
-          
         ]
         
         # Draw statistics
@@ -494,19 +536,16 @@ class TreeDiagramGenerator:
                 continue
                 
             if '🏷️' in label or label == "Schema Info":
-                # Section header
                 ax_info.text(0.1, y_pos, label,
                            fontsize=9, fontweight='bold',
                            color=self.colors['capture_base'],
                            ha='left', va='center', zorder=3)
             else:
-                # Regular stat
                 ax_info.text(0.1, y_pos, label,
                            fontsize=8.5, color=self.colors['text_dark'],
                            ha='left', va='center', zorder=3)
             
             if value:
-                # Color code the specific values
                 if 'Mandatory' in label:
                     value_color = self.colors['mandatory']
                 elif 'Optional' in label:
@@ -519,9 +558,7 @@ class TreeDiagramGenerator:
                            color=value_color,
                            ha='right', va='center', zorder=3)
         
-        # Return the final Y position in case you want to add more sections below
         return y_pos - 0.05
-
 
     def _add_data_type_distribution(self, ax_info, data, start_y=0.45):
         """Add data type distribution section to info panel."""
@@ -646,6 +683,8 @@ class TreeDiagramGenerator:
         mandatory_pct = (data['mandatory']/total_attrs*100) if total_attrs > 0 else 0
         optional_pct = (data['optional']/total_attrs*100) if total_attrs > 0 else 0
         
+        overlay_stat = f"\n  • Overlay Types: {data['overlay_types']}" if data.get('overlay_types', 0) > 0 else ""
+        
         summary = f"""SCHEMA: {data['schema_name']}
 TOTAL ATTRIBUTES: {total_attrs}
   • Mandatory: {data['mandatory']} ({mandatory_pct:.0f}%)
@@ -658,8 +697,7 @@ DATA TYPE DISTRIBUTION:
   • DateTime: {data['datetime_attrs']} ({datetime_pct:.0f}%)
 
 ADDITIONAL STATS:
-  • Entry Codes: {data['entry_code_count']} attributes
-  • Overlay Types: {data['overlay_types']}
+  • Entry Codes: {data['entry_code_count']} attributes{overlay_stat}
 
 MANDATORY ATTRIBUTES: {', '.join(sorted(mandatory_list))}
 
@@ -687,6 +725,8 @@ Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}"""
         try:
             # 1. Extract and process data
             extracted_data = self._extract_schema_data(schema_data)
+            schema_format = extracted_data.get('schema_format', 'OCA')
+            
             attributes = extracted_data['attributes']
             conformance = extracted_data['conformance']
             entry_codes = extracted_data['entry_codes']
@@ -699,7 +739,7 @@ Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}"""
             center_x, center_y = 0, 0
             
             # Draw main structure
-            main_nodes = self._draw_main_nodes(ax_tree, center_x, center_y)
+            main_nodes = self._draw_main_nodes(ax_tree, center_x, center_y, schema_format)
             
             # Get attributes to display
             sample_attrs = self._get_display_attributes(attributes, conformance, ordering, 16)
@@ -709,9 +749,10 @@ Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}"""
                 sample_attrs, conformance, center_x, center_y
             )
             
-            # Draw connections from capture_base to attributes
+            # Draw connections from base to attributes
+            source_pos = main_nodes['slots']['pos'] if schema_format == 'LinkML' else main_nodes['capture_base']['pos']
             self._draw_attribute_connections(
-                ax_tree, attribute_positions, main_nodes['capture_base']['pos']
+                ax_tree, attribute_positions, source_pos
             )
             
             # Draw attribute nodes
@@ -734,13 +775,9 @@ Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}"""
             
             # 4. Create info panel
             self._setup_info_panel(ax_info)
-            # self._add_legend(ax_info)
-            # self._add_summary_statistics(ax_info, extracted_data)
             summary_y = self._add_legend(ax_info)
-            # add summary statistics
             self._add_summary_statistics(ax_info, extracted_data, start_y=summary_y)
             self._add_data_type_distribution(ax_info, extracted_data)
-            # self._add_footer(ax_info)
             
             # 5. Render and create output
             plt.tight_layout(pad=1.0)

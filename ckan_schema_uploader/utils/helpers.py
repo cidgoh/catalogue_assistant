@@ -64,7 +64,8 @@ def parse_arguments(args):
         'test': False,
         'help': False,
         'no_visualization': False,
-        'organization': None
+        'organization': None,
+        'version': None  # ADDED VERSION KEY
     }
     
     # Parse arguments
@@ -84,6 +85,9 @@ def parse_arguments(args):
         elif arg == '--org' and i + 1 < len(args):
             arguments['organization'] = args[i + 1]
             i += 1
+        elif arg == '--version' and i + 1 < len(args):  # ADDED VERSION FLAG CHECK
+            arguments['version'] = args[i + 1]
+            i += 1
         elif not arg.startswith('--') and arguments['schema_file'] is None:
             # Assume it's the schema file if it's the first non-option argument
             arguments['schema_file'] = arg
@@ -101,6 +105,7 @@ def print_help():
     Usage:
       python upload_schema.py [schema_file.json] [options]
       python upload_schema.py --schema-file path/to/schema.json
+      python upload_schema.py --schema-file path/to/schema.json --version v1.0.0
       python upload_schema.py --test
       python upload_schema.py --help
     
@@ -109,10 +114,11 @@ def print_help():
     
     Options:
       --schema-file FILE       Specify schema file path
-      --org ORGANIZATION      Override organization from config
-      --no-vis                Skip visualization generation
-      --test                  Run connection test only
-      --help                  Show this help message
+      --org ORGANIZATION       Override organization from config
+      --version VERSION        Tag a formal release version (e.g., v1.0.0)
+      --no-vis                 Skip visualization generation
+      --test                   Run connection test only
+      --help                   Show this help message
     
     Configuration:
       Create a .env file with the following variables:
