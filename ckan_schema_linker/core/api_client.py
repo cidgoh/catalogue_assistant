@@ -12,7 +12,7 @@ class CKANClient:
         """Finds all datasets linked to a specific schema ID"""
         url = f"{self.base_url}/api/3/action/package_search"
         params = {
-            'q': f'oca_schema_reference:{schema_id}',
+            'q': f'conforms_to_schema:{schema_id}',  
             'rows': 1000  # Ensure we get all linked datasets
         }
         

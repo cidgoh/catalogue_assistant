@@ -10,7 +10,7 @@ class Config:
     # CKAN Settings
     CKAN_URL = os.getenv('CKAN_URL', 'https://ckan.climatesmartagrifood.ca').rstrip('/')
     API_KEY = os.getenv('CKAN_API_KEY')
-    ORGANIZATION = os.getenv('CKAN_ORGANIZATION', 'cidgoh')
+    ORGANIZATION = os.getenv('CKAN_ORGANIZATION', 'None')
 
     @classmethod
     def validate(cls):

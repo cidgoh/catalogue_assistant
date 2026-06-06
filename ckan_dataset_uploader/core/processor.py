@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 from config.settings import Config
 
@@ -7,7 +8,7 @@ class DatasetProcessor:
     def __init__(self, client):
         self.client = client
 
-    def process_item(self, file_path, title, description, schema_id=None):
+    def process_item(self, file_path, title, description, schema_id=None, version="1.0.0"):
         """
         Process a single dataset: Create -> Upload -> Link
         """
@@ -21,20 +22,32 @@ class DatasetProcessor:
         dataset_name = f"dataset-{clean_title[:30]}-{timestamp}"
 
         # 2. Prepare Metadata
+        # Notice: 'owner_org' is completely absent from this base dictionary
         metadata = {
             'name': dataset_name,
+            'type': 'csdcc_data',             # Explicitly declare the new dataset type
             'title': title,
             'notes': description,
-            'owner_org': Config.ORGANIZATION,
+            'dataset_version': version,       # Mandatory version field
             'extras': [
                 {'key': 'link_type', 'value': 'derived_data'},
                 {'key': 'upload_tool', 'value': 'ckan_dataset_uploader'}
             ]
         }
         
-        # Add schema reference to metadata if provided
+        # THE BULLETPROOF FIX: Check for empty values AND the literal string "None"
+        org = getattr(Config, 'ORGANIZATION', None)
+        if org and str(org).strip().lower() != 'none':
+            metadata['owner_org'] = str(org).strip()
+        
+        # Map schema ID to the custom field (not an extra)
         if schema_id:
-            metadata['extras'].append({'key': 'oca_schema_reference', 'value': schema_id})
+            metadata['conforms_to_schema'] = schema_id
+            
+        # Debug Output: Verify the payload before sending
+        print("\n--- DEBUG: OUTGOING PAYLOAD ---")
+        print(json.dumps(metadata, indent=2))
+        print("-------------------------------\n")
 
         # 3. Create Dataset
         dataset_id = self.client.create_dataset(metadata)
@@ -52,7 +65,7 @@ class DatasetProcessor:
                 subject_id=dataset_id,
                 object_id=schema_id,
                 type="links_to",
-                comment="Dataset implements this OCA Schema"
+                comment="Dataset implements this LinkML/OCA Schema"
             )
         else:
             print("   ℹ️  Skipping schema linking (no Schema ID provided)")
